@@ -1,6 +1,6 @@
 {
-  "period": "2026-11",
-  "lastSuccessfulRun": "2026-11-28T12:56:03.758Z",
+  "period": "2026-12",
+  "lastSuccessfulRun": "2026-12-01T22:33:24.639Z",
   "policy": "Last-known-good event data is retained when a provider fails validation, and failures are surfaced in the maintained review issue.",
   "automaticProviders": [
     "OpenF1",
@@ -34,6 +34,6 @@
     }
   ],
   "overallStatus": "partial",
-  "lastRunRecordedAt": "2026-11-28T12:56:03.758Z",
+  "lastRunRecordedAt": "2026-12-01T22:33:24.639Z",
   "lastFailedRun": "2026-11-27T13:48:06.710Z"
 }
