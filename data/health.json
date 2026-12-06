@@ -30,10 +30,12 @@
     {
       "slug": "formula-1-sweepstake",
       "provider": "openf1",
-      "result": "verified"
+      "result": "provider-failed",
+      "reason": "HTTP 401",
+      "retainedLastKnownGood": true
     }
   ],
-  "overallStatus": "partial",
-  "lastRunRecordedAt": "2026-12-01T22:33:24.639Z",
-  "lastFailedRun": "2026-11-27T13:48:06.710Z"
+  "overallStatus": "attention",
+  "lastRunRecordedAt": "2026-12-06T13:23:25.805Z",
+  "lastFailedRun": "2026-12-06T13:23:25.805Z"
 }
