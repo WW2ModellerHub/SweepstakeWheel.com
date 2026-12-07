@@ -1,6 +1,6 @@
 {
   "period": "2026-12",
-  "lastSuccessfulRun": "2026-12-01T22:33:24.639Z",
+  "lastSuccessfulRun": "2026-12-07T15:09:45.977Z",
   "policy": "Last-known-good event data is retained when a provider fails validation, and failures are surfaced in the maintained review issue.",
   "automaticProviders": [
     "OpenF1",
@@ -30,12 +30,10 @@
     {
       "slug": "formula-1-sweepstake",
       "provider": "openf1",
-      "result": "provider-failed",
-      "reason": "HTTP 401",
-      "retainedLastKnownGood": true
+      "result": "verified"
     }
   ],
-  "overallStatus": "attention",
-  "lastRunRecordedAt": "2026-12-06T13:23:25.805Z",
+  "overallStatus": "partial",
+  "lastRunRecordedAt": "2026-12-07T15:09:45.977Z",
   "lastFailedRun": "2026-12-06T13:23:25.805Z"
 }
