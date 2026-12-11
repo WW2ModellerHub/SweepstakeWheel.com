@@ -22,3 +22,5 @@ jobs:
         run: node scripts/build-derived.mjs --check
       - name: Validate site
         run: node scripts/validate-site.mjs
+      - name: Validate Christmas experience and seasonal transitions
+        run: node scripts/validate-christmas.mjs

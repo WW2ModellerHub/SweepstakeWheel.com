@@ -116,6 +116,24 @@
   let recipientVisible = false;
   let drawMode = "private";
   let focusAfterDialogClose = null;
+  let completionTracked = false;
+
+  // Only fixed labels go to analytics; never names, assignments or error messages.
+  function trackDraw(action) {
+    if (typeof root.gtag !== "function") return;
+    try {
+      root.gtag("event", `secret_santa_${action}`, {
+        event_slug: "secret-santa-wheel",
+        draw_mode: drawMode === "organiser" ? "organiser" : "private"
+      });
+    } catch {} // Analytics must never interrupt a private draw.
+  }
+
+  function trackCompletion() {
+    if (completionTracked) return;
+    completionTracked = true;
+    trackDraw("complete");
+  }
 
   function setView(view) {
     [passView, revealView, completeView, organiserView].forEach((item) => {
@@ -196,6 +214,7 @@
   function preparePassView() {
     clearSensitiveOutput();
     if (!assignments.length || revealIndex >= assignments.length) {
+      if (assignments.length) trackCompletion();
       assignments = [];
       setView(completeView);
       if (progress) progress.textContent = "Everyone has privately viewed their Secret Santa match.";
@@ -237,6 +256,7 @@
     if (progress) progress.textContent = `${assignments.length} private Secret Santa assignments created for the organiser.`;
     if (organiserStatus) organiserStatus.textContent = "List ready. Download, print or privately send each person their match.";
     setView(organiserView);
+    trackCompletion();
     organiserTitle?.focus();
   }
 
@@ -245,12 +265,15 @@
       drawMode = readMode();
       assignments = createAssignments(parseNames(namesInput?.value || ""));
     } catch (error) {
+      trackDraw("validation_error");
       if (progress) progress.textContent = error.message;
       namesInput?.focus();
       return;
     }
 
     revealIndex = 0;
+    completionTracked = false;
+    trackDraw("start");
     clearSensitiveOutput();
     setControlsLocked(true);
     updateCounts();
@@ -310,6 +333,7 @@
     link.download = "secret-santa-private-assignments.csv";
     document.body.appendChild(link);
     link.click();
+    trackDraw("download_csv");
     setTimeout(() => {
       URL.revokeObjectURL(link.href);
       link.remove();
@@ -371,6 +395,7 @@
     root.addEventListener("afterprint", cleanup, { once: true });
     cleanupTimer = setTimeout(cleanup, 60000);
     root.print();
+    trackDraw("print_requested");
   }
 
   function redrawOrganiserAssignments() {
@@ -420,6 +445,20 @@
   namesInput?.addEventListener("input", updateCounts);
   budgetSelect?.addEventListener("change", updateGiftLinks);
   document.addEventListener("click", trackAffiliateClick);
+  qs("#ssCopyInvite")?.addEventListener("click", async () => {
+    const invite = qs("#ssInvite");
+    const status = qs("#ssInviteStatus");
+    if (!invite || !status) return;
+    try {
+      await root.navigator.clipboard.writeText(invite.value);
+      status.textContent = "Invitation copied. Add your budget and date before sending.";
+      trackDraw("invitation_copy");
+    } catch {
+      invite.focus();
+      invite.select();
+      status.textContent = "Select Copy on your device, then add your budget and date before sending.";
+    }
+  });
 
   dialog?.addEventListener("cancel", () => {
     focusAfterDialogClose = createButton;
