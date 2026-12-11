@@ -141,6 +141,11 @@
       "provider": "browser",
       "sourceName": "Custom game-night options"
     },
+    "traitors-sweepstake": {
+      "mode": "self-contained",
+      "provider": "browser",
+      "sourceName": "Cast entered by the organiser"
+    },
     "custom-sweepstake-generator": {
       "mode": "self-contained",
       "provider": "browser",

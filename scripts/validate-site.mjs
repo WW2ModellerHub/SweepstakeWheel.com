@@ -104,7 +104,8 @@ for (const event of events) {
   if (!event.slug || slugs.has(event.slug)) fail(`Invalid or duplicate event slug: ${event.slug || "(missing)"}`);
   slugs.add(event.slug);
   if (!Array.isArray(event.options)) fail(`${event.slug} options must be an array.`);
-  if (event.mode !== "secret-santa-draw" && !(event.options || []).length) fail(`${event.slug} must have at least one option.`);
+  if (event.mode !== "secret-santa-draw" && !event.userSuppliedOptions && !(event.options || []).length) fail(`${event.slug} must have at least one option.`);
+  if (event.userSuppliedOptions && event.dataStatus?.mode !== "self-contained") fail(`${event.slug} user-supplied options must be self-contained.`);
   const optionKeys = (event.options || []).map((value) => String(value).trim().toLocaleLowerCase("en-GB"));
   if (new Set(optionKeys).size !== optionKeys.length) fail(`${event.slug} contains duplicate options.`);
   if (event.promotion && !Array.isArray(event.promotion.windows)) fail(`${event.slug} promotion windows must be an array.`);
@@ -207,6 +208,28 @@ for (const file of pages) {
     if (!/amazon/i.test(label)) fail(`${relative} Amazon destination is not explicit in link text: ${label}`);
   }
 }
+
+// Search landing pages must remain useful, indexable destinations after rebuilds.
+const sitemap = await readFile(path.join(root, "sitemap.xml"), "utf8");
+const sitemapUrls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
+if (new Set(sitemapUrls).size !== sitemapUrls.length) fail("Sitemap contains duplicate URLs.");
+for (const url of sitemapUrls) {
+  const parsed = new URL(url);
+  if (parsed.origin !== "https://sweepstakewheel.com") fail(`Unexpected sitemap origin: ${url}`);
+  const relative = parsed.pathname.endsWith("/") ? `${parsed.pathname.slice(1)}index.html` : parsed.pathname.slice(1);
+  if (!await exists(relative)) { fail(`Sitemap destination is missing: ${relative}`); continue; }
+  const html = await readFile(path.join(root, relative), "utf8");
+  if (/<meta\b[^>]*name="robots"[^>]*content="[^"]*noindex/i.test(html)) fail(`Sitemap destination is noindex: ${relative}`);
+  if (/<meta\b[^>]*http-equiv="refresh"/i.test(html)) fail(`Sitemap destination redirects: ${relative}`);
+  if (!html.includes(`<link rel="canonical" href="${url}">`)) fail(`Sitemap destination has the wrong canonical URL: ${relative}`);
+  if ([...html.matchAll(/<h1\b/gi)].length !== 1) fail(`Search page must have one main heading: ${relative}`);
+  if (!/<meta name="description" content="[^"]{20,}"/.test(html)) fail(`Search page lacks a useful meta description: ${relative}`);
+}
+for (const event of events) {
+  if (!sitemapUrls.includes(`https://sweepstakewheel.com/${event.slug}/`)) fail(`Event is missing from the sitemap: ${event.slug}`);
+}
+const traitorsAlias = await readFile(path.join(root, "traitors-sweepstake.html"), "utf8");
+if (!traitorsAlias.includes('content="0; url=/traitors-sweepstake/"')) fail("Legacy Traitors URL must lead to the Traitors page.");
 
 const index = await readFile(path.join(root, "index.html"), "utf8");
 if (!index.includes("SWEEPSTAKEWHEEL_V2_FULL_REBUILD")) fail("index.html is missing the rebuild marker.");

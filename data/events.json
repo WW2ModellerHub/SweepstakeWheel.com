@@ -831,6 +831,29 @@
     }
   },
   {
+    "slug": "traitors-sweepstake",
+    "name": "Traitors Sweepstake Generator",
+    "shortName": "Traitors",
+    "category": "TV & Entertainment",
+    "badge": "Add your cast",
+    "season": "Your chosen series",
+    "status": "Editable template",
+    "emoji": "🕯️",
+    "bestFor": "The Traitors and Celebrity Traitors watch parties",
+    "entries": "Paste your chosen cast",
+    "headline": "Free Traitors sweepstake generator",
+    "intro": "Add your group and the cast for your chosen regular or celebrity series. Randomly assign contestants, then print or download the results for free.",
+    "seoTitle": "Traitors Sweepstake Generator | Free Contestant Draw",
+    "seoDescription": "Create a free Traitors or Celebrity Traitors sweepstake with your chosen cast. Draw contestants at random and print or download the results.",
+    "userSuppliedOptions": true,
+    "options": [],
+    "dataStatus": {
+      "mode": "self-contained",
+      "status": "self-contained",
+      "sourceName": "Cast entered by the organiser"
+    }
+  },
+  {
     "slug": "custom-sweepstake-generator",
     "name": "Custom Sweepstake Generator",
     "shortName": "Custom",

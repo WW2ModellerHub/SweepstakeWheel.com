@@ -22,6 +22,7 @@
       "headline": { "type": "string", "minLength": 8 },
       "intro": { "type": "string", "minLength": 20 },
       "mode": { "enum": ["secret-santa-draw"] },
+      "userSuppliedOptions": { "type": "boolean" },
       "options": {
         "type": "array",
         "items": { "type": "string", "minLength": 1 },
